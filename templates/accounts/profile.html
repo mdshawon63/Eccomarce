@@ -1,11 +1,9 @@
-
 {% extends 'base.html' %}
 
-{% block title %}My Profile | My Commerce{% endblock %}
+{% block title %}My Profile | Hera's Shop{% endblock %}
 
 {% block content %}
-<div class="profile-page">
-
+<div class="account-page profile-page">
     <section class="profile-card">
 
         <div class="profile-header">
@@ -22,22 +20,26 @@
                 {% endif %}
             </div>
 
-            <div>
+            <div class="profile-heading">
                 <h1>My Profile</h1>
-                <p>Manage your personal information</p>
+                <p>Manage your personal information and address.</p>
+                <span class="profile-username">
+                    @{{ request.user.username }}
+                </span>
             </div>
         </div>
 
         {% if user_form.errors or customer_form.errors or address_form.errors %}
             <div class="profile-errors">
-                Please check the information you entered.
+                <strong>Please check the information you entered.</strong>
+
                 {{ user_form.non_field_errors }}
                 {{ customer_form.non_field_errors }}
                 {{ address_form.non_field_errors }}
             </div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data">
+        <form method="post" enctype="multipart/form-data" class="profile-form">
             {% csrf_token %}
 
             <div class="profile-section">
@@ -94,9 +96,11 @@
                 {% endfor %}
             </div>
 
-            <button type="submit" class="profile-save-btn">
-                Save Changes
-            </button>
+            <div class="profile-actions">
+                <button type="submit" class="profile-save-btn">
+                    Save Changes
+                </button>
+            </div>
         </form>
 
         <div class="profile-footer">

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Logged Out | Hera's Shop{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="account-card logout-card">
+        <div class="logout-icon">✓</div>
+
+        <div class="account-header">
+            <h1>You've Been Logged Out!</h1>
+            <p>Your session has ended successfully.</p>
+        </div>
+
+        <p class="logout-message">
+            Thank you for visiting Hera's Shop.
+            We hope to see you again soon.
+        </p>
+
+        <div class="logout-actions">
+            <a href="{% url 'accounts:login' %}" class="account-submit">
+                Log In Again
+            </a>
+
+            <a href="{% url 'products:product_list' %}" class="logout-home">
+                Back to Shop
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

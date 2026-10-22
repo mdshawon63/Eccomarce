@@ -1,12 +1,12 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}My Commerce{% endblock %}</title>
+    <title>{% block title %}Hera's Shop{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -15,9 +15,12 @@
     <a class="brand" href="{% url 'products:product_list' %}">Hera's Shop</a>
 
     <form class="search-form" method="get" action="{% url 'products:product_list' %}">
-        <input type="search" name="product_name"
-               value="{{ product_name|default:'' }}"
-               placeholder="Search products">
+        <input
+            type="search"
+            name="product_name"
+            value="{{ product_name|default:'' }}"
+            placeholder="Search products"
+        >
         <button type="submit">Search</button>
     </form>
 
@@ -28,6 +31,7 @@
         {% if user.is_authenticated %}
             <a href="{% url 'accounts:profile' %}">Profile</a>
             <a href="{% url 'orders:order_history' %}">My Orders</a>
+
             <form method="post" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
                 <button type="submit" class="link-btn">Log out</button>
