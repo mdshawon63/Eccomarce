@@ -1,0 +1,145 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ product.product_name }} | Hera's Store{% endblock %}
+
+{% block content %}
+<p class="breadcrumb">
+    <a href="{% url 'products:product_list' %}">Products</a>
+    {% if product.product_category %}
+        / {{ product.product_category.category_name }}
+    {% endif %}
+    / {{ product.product_name }}
+</p>
+
+<div class="detail">
+    <div class="detail-gallery">
+        {% for image in images %}
+            <img src="{{ image.product_image.url }}"
+                 alt="{{ product.product_name }}">
+        {% empty %}
+            <div class="detail-noimage">No image available</div>
+        {% endfor %}
+    </div>
+
+    <div class="detail-info">
+        {% if product.product_category %}
+            <span class="product-category">
+                {{ product.product_category.category_name }}
+            </span>
+        {% endif %}
+
+        <h1 class="detail-name">{{ product.product_name }}</h1>
+
+        <p class="detail-price" id="variant-price">
+            {% with first_variant=variants|first %}
+                {% if first_variant %}
+                    TK{{ first_variant.price|floatformat:2 }}
+                {% else %}
+                    Price unavailable
+                {% endif %}
+            {% endwith %}
+        </p>
+
+        <p class="detail-description">{{ product.description }}</p>
+
+        {% if variants %}
+            <form class="add-form"
+                  method="post"
+                  action="{% url 'cart:add_to_cart' %}">
+                {% csrf_token %}
+
+                <label for="variant">Select Variant</label>
+                <select id="variant" name="variant" required>
+                    {% for variant in variants %}
+                        <option
+                            value="{{ variant.id }}"
+                            data-price="{{ variant.price }}"
+                            data-stock="{{ variant.stock }}"
+                            {% if not variant.stock %}disabled{% endif %}>
+                            {{ variant.Variant_name }}
+                            {% if variant.color %} · {{ variant.color }}{% endif %}
+                            Tk{{ variant.price|floatformat:2 }}
+                            {% if variant.stock %}
+                                ({{ variant.stock }} in stock)
+                            {% else %}
+                                (Out of stock)
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="quantity">Quantity</label>
+                <input id="quantity"
+                       type="number"
+                       name="quantity"
+                       value="1"
+                       min="1"
+                       required>
+
+                <button type="submit" class="btn-primary" id="add-to-cart">
+                    Add to Cart
+                </button>
+            </form>
+        {% else %}
+            <p class="empty">No variants available for this product.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const variantSelect = document.getElementById("variant");
+    const priceDisplay = document.getElementById("variant-price");
+    const quantityInput = document.getElementById("quantity");
+    const addButton = document.getElementById("add-to-cart");
+
+    if (!variantSelect || !priceDisplay || !quantityInput || !addButton) {
+        return;
+    }
+
+    function updateVariantDetails() {
+        const option = variantSelect.options[variantSelect.selectedIndex];
+
+        if (!option || !option.value) {
+            addButton.disabled = true;
+            return;
+        }
+
+        const price = Number(option.dataset.price);
+        const stock = Number(option.dataset.stock);
+
+        priceDisplay.textContent = "TK " + price.toFixed(2);
+        quantityInput.max = stock;
+
+        if (stock < 1) {
+            addButton.disabled = true;
+            quantityInput.value = 1;
+        } else {
+            addButton.disabled = false;
+
+            const quantity = Number(quantityInput.value) || 1;
+            quantityInput.value = Math.min(Math.max(quantity, 1), stock);
+        }
+    }
+
+    variantSelect.addEventListener("change", updateVariantDetails);
+
+    quantityInput.addEventListener("change", function () {
+        const option = variantSelect.options[variantSelect.selectedIndex];
+        const stock = Number(option.dataset.stock);
+        let quantity = Number(quantityInput.value) || 1;
+
+        quantity = Math.max(1, quantity);
+
+        if (stock > 0) {
+            quantity = Math.min(quantity, stock);
+        }
+
+        quantityInput.value = quantity;
+    });
+
+    updateVariantDetails();
+});
+</script>
+{% endblock %}

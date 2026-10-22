@@ -1,0 +1,136 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Products | Hera's Store{% endblock %}
+
+{% block content %}
+{% if product_name %}
+    <h1 class="page-title">Results for "{{ product_name }}"</h1>
+{% else %}
+    <h1 class="page-title">All Products</h1>
+{% endif %}
+
+<p class="result-count">
+    {{ products|length }} product{{ products|length|pluralize }} found ·
+    <a href="{% url 'products:product_list' %}">Clear all</a>
+</p>
+
+<div class="layout">
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a class="product-thumb"
+                   href="{% url 'products:product_detail' product.product_slug %}">
+                    {% with image=product.images.first %}
+                        {% if image %}
+                            <img src="{{ image.product_image.url }}"
+                                 alt="{{ product.product_name }}">
+                        {% else %}
+                            <span class="no-image">No image</span>
+                        {% endif %}
+                    {% endwith %}
+                </a>
+
+                <div class="product-body">
+                    {% if product.product_category %}
+                        <span class="product-category">
+                            {{ product.product_category.category_name }}
+                        </span>
+                    {% endif %}
+
+                    <h2 class="product-name">
+                        <a href="{% url 'products:product_detail' product.product_slug %}">
+                            {{ product.product_name }}
+                        </a>
+                    </h2>
+
+                    <p class="product-description">
+                        {{ product.description|truncatewords:15 }}
+                    </p>
+
+                    {% if product.min_variant_price != None %}
+                        <p class="product-price">
+                            From TK{{ product.min_variant_price|floatformat:2 }}
+                        </p>
+                    {% else %}
+                        <p class="product-price">Variants unavailable</p>
+                    {% endif %}
+
+                    {% if product.variants.all %}
+                        <form class="card-add-form"
+                              method="post"
+                              action="{% url 'cart:add_to_cart' %}">
+                            {% csrf_token %}
+
+                            <select name="variant" required>
+                                {% for variant in product.variants.all %}
+                                    <option value="{{ variant.id }}"
+                                            {% if not variant.stock %}disabled{% endif %}>
+                                        {{ variant.Variant_name }} -
+                                        TK {{ variant.price|floatformat:2 }}
+                                        {% if variant.color %} · {{ variant.color }}{% endif %}
+                                        {% if not variant.stock %}(Out of stock){% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <input type="hidden" name="quantity" value="1">
+
+                            <button type="submit" class="btn-primary"
+                                    {% if not product.variants.all %}disabled{% endif %}>
+                                Add to Cart
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="empty">No variants available.</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">No products match your filters.</p>
+        {% endfor %}
+    </div>
+
+    <aside class="filters">
+        <form method="get" action="{% url 'products:product_list' %}">
+            {% if product_name %}
+                <input type="hidden" name="product_name" value="{{ product_name }}">
+            {% endif %}
+
+            <h2 class="filter-title">Category</h2>
+
+            {% for category in categories %}
+                <label class="checkbox">
+                    <input type="checkbox"
+                           name="category"
+                           value="{{ category.category_slug }}"
+                           {% if category.category_slug in selected_categories %}checked{% endif %}>
+                    {{ category.category_name }}
+                </label>
+            {% endfor %}
+
+            <h2 class="filter-title">Price Range</h2>
+
+            <div class="price-range">
+                <input type="number"
+                       name="price_min"
+                       value="{{ price_min }}"
+                       min="0"
+                       step="0.01"
+                       placeholder="Min">
+
+                <span>–</span>
+
+                <input type="number"
+                       name="price_max"
+                       value="{{ price_max }}"
+                       min="0"
+                       step="0.01"
+                       placeholder="Max">
+            </div>
+
+            <button type="submit" class="filter-btn">Apply Filters</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Hera's Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="checkout-heading">
+        <span class="checkout-eyebrow">HERA'S STORE</span>
+        <h1>Checkout</h1>
+        <p>Provide your delivery address to continue with your order.</p>
+    </div>
+
+    <div class="checkout-layout">
+        <section class="checkout-card">
+            <div class="checkout-card-heading">
+                <span class="checkout-step">01</span>
+                <div>
+                    <h2>Delivery Information</h2>
+                    <p>Where should we deliver your order?</p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'orders:checkout' %}" class="checkout-form">
+                {% csrf_token %}
+
+                <label for="address">Full Delivery Address</label>
+
+                <textarea
+                    id="address"
+                    name="address"
+                    rows="5"
+                    maxlength="500"
+                    required
+                    placeholder="House number, road, area, city..."
+                >{{ address|default:'' }}</textarea>
+
+                <button type="submit" class="checkout-button">
+                    Continue to Payment
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </form>
+
+            <div class="checkout-security">
+                <span aria-hidden="true">&#128274;</span>
+                Your payment will be processed through SSLCOMMERZ Sandbox.
+            </div>
+        </section>
+
+        <aside class="checkout-card order-summary">
+            <div class="checkout-card-heading">
+                <span class="checkout-step">02</span>
+                <div>
+                    <h2>Order Summary</h2>
+                    <p>Review your selected items.</p>
+                </div>
+            </div>
+
+            <div class="checkout-items">
+                {% for item in items %}
+                    <div class="checkout-item">
+                        <div class="checkout-item-info">
+                            <h3>{{ item.variant.product.product_name }}</h3>
+
+                            <p>{{ item.variant.Variant_name }}</p>
+
+                            {% if item.variant.color %}
+                                <p>Color: {{ item.variant.color }}</p>
+                            {% endif %}
+
+                            <p>Quantity: {{ item.quantity }}</p>
+                        </div>
+
+                        <strong>
+                            TK {{ item.total_price|floatformat:2 }}
+                        </strong>
+                    </div>
+                {% empty %}
+                    <p>Your cart is empty.</p>
+                {% endfor %}
+            </div>
+
+            <div class="checkout-total">
+                <span>Total Amount</span>
+                <strong>TK {{ total|floatformat:2 }}</strong>
+            </div>
+
+            <p class="checkout-note">
+                Your final order amount is calculated from the items in your cart.
+            </p>
+        </aside>
+    </div>
+
+    <div class="checkout-footer">
+        <a href="{% url 'cart:cart_detail' %}">&larr; Back to Cart</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart | Hera's Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+    <header class="cart-heading">
+        <span class="cart-eyebrow">HERA'S STORE</span>
+        <h1>Your Shopping Cart</h1>
+        <p>Review your selected products before checkout.</p>
+    </header>
+
+    {% if items %}
+        <div class="cart-layout">
+            <section class="cart-products">
+                {% for item in items %}
+                    <article class="cart-product">
+                        <div class="cart-product-info">
+                            <h2>
+                                {{ item.variant.product.product_name }}
+                            </h2>
+
+                            <p class="cart-variant">
+                                {{ item.variant.Variant_name }}
+                            </p>
+
+                            {% if item.variant.color %}
+                                <p class="cart-color">
+                                    Color: {{ item.variant.color }}
+                                </p>
+                            {% endif %}
+
+                            <p class="cart-price">
+                                TK {{ item.variant.price|floatformat:2 }}
+                                <span>per item</span>
+                            </p>
+                        </div>
+
+                        <div class="cart-product-actions">
+                            <form method="post"
+                                  action="{% url 'cart:update_cart_item' item.id %}"
+                                  class="cart-quantity-form">
+                                {% csrf_token %}
+
+                                <label for="quantity-{{ item.id }}">
+                                    Qty
+                                </label>
+
+                                <input
+                                    id="quantity-{{ item.id }}"
+                                    type="number"
+                                    name="quantity"
+                                    value="{{ item.quantity }}"
+                                    min="1"
+                                    max="{{ item.variant.stock }}"
+                                    required
+                                >
+
+                                <button type="submit" class="cart-update-btn">
+                                    Update
+                                </button>
+                            </form>
+
+                            <div class="cart-line-total">
+                                <span>Subtotal</span>
+                                <strong>
+                                    TK {{ item.total_price|floatformat:2 }}
+                                </strong>
+                            </div>
+
+                            <form method="post"
+                                  action="{% url 'cart:remove_cart_item' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="cart-remove-btn">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+
+            <aside class="cart-summary">
+                <h2>Order Summary</h2>
+
+                <div class="cart-summary-row">
+                    <span>Items</span>
+                    <span>{{ items|length }}</span>
+                </div>
+
+                <div class="cart-summary-total">
+                    <span>Total</span>
+                    <strong>TK {{ total|floatformat:2 }}</strong>
+                </div>
+
+                <a href="{% url 'orders:checkout' %}" class="cart-checkout-btn">
+                    Proceed to Checkout
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+
+                <a href="{% url 'products:product_list' %}"
+                   class="cart-continue-link">
+                    Continue Shopping
+                </a>
+
+                <p class="cart-secure-note">
+                    Secure checkout through SSLCOMMERZ Sandbox.
+                </p>
+            </aside>
+        </div>
+    {% else %}
+        <section class="cart-empty">
+            <div class="cart-empty-icon" aria-hidden="true">&#128722;</div>
+            <h2>Your cart is empty</h2>
+            <p>You haven't added any products to your cart yet.</p>
+
+            <a href="{% url 'products:product_list' %}"
+               class="cart-checkout-btn">
+                Explore Products
+            </a>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

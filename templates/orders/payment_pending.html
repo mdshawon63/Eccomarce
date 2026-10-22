@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Verification | Hera's Store{% endblock %}
+
+{% block content %}
+<section class="checkout-form-section">
+    <h1 class="page-title">Payment Verification</h1>
+
+    <p>
+        Your payment notification has been received.
+        Please check your order history for the latest payment status.
+    </p>
+
+    <p>
+        Do not make another payment while your existing payment
+        is being verified.
+    </p>
+
+    <a href="{% url 'orders:order_history' %}" class="btn-primary">
+        View My Orders
+    </a>
+</section>
+{% endblock %}

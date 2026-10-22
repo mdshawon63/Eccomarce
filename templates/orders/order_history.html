@@ -1,0 +1,132 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders | Hera's Store{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/order_history.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="order-history-page">
+    <div class="orders-container">
+
+        <header class="orders-heading">
+            <div>
+                <p class="eyebrow">YOUR ACCOUNT</p>
+                <h1>My Orders</h1>
+                <p class="heading-description">
+                    Track your purchases and review your order details.
+                </p>
+            </div>
+
+            <a href="{% url 'products:product_list' %}" class="shop-button">
+                Continue Shopping <span aria-hidden="true">→</span>
+            </a>
+        </header>
+
+        {% for order in orders %}
+            <section class="order-card">
+                <div class="order-card-header">
+                    <div class="order-reference">
+                        <span class="order-label">ORDER NUMBER</span>
+                        <h2>#{{ order.id }}</h2>
+                        <p>
+                            Placed on {{ order.create_at|date:"d M Y, h:i A" }}
+                        </p>
+                    </div>
+
+                    <span class="order-status status-{{ order.status|lower }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="order-delivery">
+                    <span class="detail-icon" aria-hidden="true">⌖</span>
+                    <div>
+                        <h3>Delivery Address</h3>
+                        <p>{{ order.address }}</p>
+                    </div>
+                </div>
+
+                <div class="order-items-heading">
+                    <h3>Order Items</h3>
+                    <span>
+                        {{ order.order_items.all|length }}
+                        item{{ order.order_items.all|length|pluralize }}
+                    </span>
+                </div>
+
+                <div class="order-items">
+                    {% for item in order.order_items.all %}
+                        <div class="order-item">
+                            <div class="item-information">
+                                <h4>{{ item.product.product_name }}</h4>
+
+                                {% if item.variant %}
+                                    <p class="item-variant">
+                                        {{ item.variant.Variant_name }}
+                                        {% if item.variant.color %}
+                                            <span>·</span> {{ item.variant.color }}
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+
+                                <div class="item-pricing">
+                                    <span>TK{{ item.unit_price|floatformat:2 }} each</span>
+                                    <span>× {{ item.qantity }}</span>
+                                </div>
+                            </div>
+
+                            <div class="item-total">
+                                <span>ITEM TOTAL</span>
+                                <strong>TK{{ item.total_price|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-card-footer">
+                    <div class="payment-information">
+                        <span>Payment Status</span>
+
+                        {% if order.status == "paid" or order.status == "shipped" or order.status == "deliverd" %}
+                            <strong class="payment-confirmed">Payment confirmed</strong>
+                        {% elif order.status == "cancel" %}
+                            <strong class="payment-unconfirmed">Order cancelled</strong>
+                        {% else %}
+                            <strong class="payment-pending">Payment pending / not confirmed</strong>
+                        {% endif %}
+                    </div>
+
+                    <div class="order-grand-total">
+                        <span>Order Total</span>
+                        <strong>TK{{ order.total_order_ammount|floatformat:2 }}</strong>
+                    </div>
+                </div>
+            </section>
+
+        {% empty %}
+            <section class="orders-empty">
+                <div class="empty-icon" aria-hidden="true">🛍</div>
+                <h2>No orders yet</h2>
+                <p>
+                    Your orders will appear here after you place your first order.
+                </p>
+                <a href="{% url 'products:product_list' %}" class="shop-button">
+                    Explore Products →
+                </a>
+            </section>
+        {% endfor %}
+
+        {% if orders %}
+            <div class="orders-bottom-link">
+                <a href="{% url 'products:product_list' %}">
+                    ← Back to shopping
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

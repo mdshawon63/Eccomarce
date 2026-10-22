@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 850px; margin: 40px auto; padding: 20px;">
+
+    <h1>Demo Payment</h1>
+
+    <p style="color: #b45309; background: #fef3c7; padding: 12px; border-radius: 8px;">
+        Demo mode only. No real payment will be processed.
+        Do not enter any card details.
+    </p>
+
+    <h2>Order Summary</h2>
+
+    {% for item in items %}
+        <div style="display: flex; justify-content: space-between; gap: 15px; padding: 12px 0; border-bottom: 1px solid #ddd;">
+            <div>
+                <strong>{{ item.variant.product.product_name }}</strong>
+                <p style="margin: 5px 0;">
+                    Variant: {{ item.variant.Variant_name }}
+                </p>
+                <p style="margin: 5px 0;">
+                    Quantity: {{ item.quantity }}
+                </p>
+            </div>
+
+            <strong>Tk {{ item.total_price|floatformat:2 }}</strong>
+        </div>
+    {% endfor %}
+
+    <h3 style="text-align: right;">
+        Total: Tk {{ total|floatformat:2 }}
+    </h3>
+
+    {% if not ready_to_pay %}
+        <form method="post">
+            {% csrf_token %}
+
+            <label for="address">
+                <strong>Delivery Address</strong>
+            </label>
+
+            <textarea
+                id="address"
+                name="address"
+                rows="4"
+                required
+                style="display: block; width: 100%; box-sizing: border-box; margin: 10px 0 20px; padding: 12px;"
+            >{{ address }}</textarea>
+
+            <button
+                type="submit"
+                style="padding: 12px 20px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer;"
+            >
+                Continue to Demo Payment
+            </button>
+        </form>
+
+    {% else %}
+        <p>
+            Delivery address: <strong>{{ address }}</strong>
+        </p>
+
+        <p>
+            Press the button below to simulate completing checkout.
+            This will create a pending order and update stock in your local database.
+        </p>
+
+        <form method="post" action="{% url 'orders:demo_payment_success' %}">
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                style="padding: 12px 20px; background: #15803d; color: white; border: none; border-radius: 6px; cursor: pointer;"
+            >
+                Simulate Successful Demo Payment
+            </button>
+        </form>
+
+        <p style="margin-top: 15px;">
+            <a href="{% url 'orders:demo_payment_cancel' %}">
+                Cancel Demo Payment
+            </a>
+        </p>
+    {% endif %}
+
+    <p style="margin-top: 20px;">
+        <a href="{% url 'cart:cart_detail' %}">Back to Cart</a>
+    </p>
+
+</div>
+{% endblock %}
