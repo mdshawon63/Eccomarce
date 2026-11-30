@@ -78,13 +78,7 @@ CLOUDINARY_STORAGE = {
 
 # Application definition
 
-INSTALLED_APPS = []
-
-if USE_CLOUDINARY:
-    # cloudinary_storage must be placed before django.contrib.staticfiles
-    INSTALLED_APPS += ['cloudinary_storage']
-
-INSTALLED_APPS += [
+INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -94,7 +88,10 @@ INSTALLED_APPS += [
 ]
 
 if USE_CLOUDINARY:
-    INSTALLED_APPS += ['cloudinary']
+    # Placed AFTER django.contrib.staticfiles on purpose: static files are
+    # served by WhiteNoise, and the package's own collectstatic override is
+    # not compatible with Django 6.
+    INSTALLED_APPS += ['cloudinary_storage', 'cloudinary']
 
 INSTALLED_APPS += [
     'shared',
