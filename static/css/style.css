@@ -79,6 +79,11 @@ p {
     white-space: nowrap;
 }
 
+.mobile-menu-toggle,
+.mobile-menu-backdrop {
+    display: none;
+}
+
 .search-form {
     display: flex;
     flex: 1;
@@ -158,6 +163,43 @@ p {
     min-height: 70vh;
     padding: 36px 28px;
     margin: 0 auto;
+}
+
+.site-footer {
+    padding: 28px 5%;
+    border-top: 1px solid var(--border);
+    background: var(--white);
+}
+
+.footer-inner {
+    display: flex;
+    max-width: 1440px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0 auto;
+}
+
+.footer-brand {
+    color: var(--primary);
+    font-weight: 800;
+}
+
+.footer-links {
+    display: flex;
+    gap: 18px;
+}
+
+.footer-links a {
+    color: #344967;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.footer-inner p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
 }
 
 .page-title {
@@ -803,10 +845,14 @@ p {
 }
 
 @media (max-width: 760px) {
+    body.mobile-menu-open {
+        overflow: hidden;
+    }
+
     .navbar {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-items: stretch;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
         gap: 12px;
         padding: 14px 16px;
     }
@@ -815,31 +861,116 @@ p {
         font-size: 24px;
     }
 
+    .mobile-menu-toggle {
+        position: relative;
+        z-index: 1002;
+        display: flex;
+        width: 44px;
+        height: 44px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        grid-column: 2;
+        grid-row: 1;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--white);
+        color: var(--primary);
+    }
+
+    .mobile-menu-toggle span {
+        width: 20px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform 0.25s, opacity 0.2s;
+    }
+
+    .navbar.menu-open .mobile-menu-toggle span:first-child {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .navbar.menu-open .mobile-menu-toggle span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .navbar.menu-open .mobile-menu-toggle span:last-child {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
     .search-form {
+        grid-column: 1 / -1;
+        grid-row: 2;
         width: 100%;
         max-width: none;
     }
 
     .nav-links {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        position: fixed;
+        z-index: 1001;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        width: min(84vw, 340px);
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
         gap: 0;
-        width: 100%;
-        border-top: 1px solid var(--border);
+        padding: 82px 20px 24px;
+        overflow-y: auto;
+        background: var(--white);
+        box-shadow: -12px 0 35px rgba(25, 48, 85, 0.16);
+        transform: translateX(105%);
+        transition: transform 0.28s ease;
+    }
+
+    .navbar.menu-open .nav-links {
+        transform: translateX(0);
+    }
+
+    .mobile-menu-backdrop {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        display: block;
+        visibility: hidden;
+        background: rgba(15, 23, 42, 0.48);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.28s, visibility 0.28s;
+    }
+
+    .navbar.menu-open .mobile-menu-backdrop {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .nav-links a,
     .nav-links form {
         display: flex;
         min-width: 0;
-        min-height: 44px;
+        min-height: 48px;
         align-items: center;
-        padding: 8px 10px;
+        padding: 10px 12px;
         border-bottom: 1px solid var(--border);
     }
 
     .nav-links form .link-btn {
-        min-height: 44px;
+        min-height: 48px;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .footer-links {
+        gap: 16px;
     }
 
     .content {
@@ -885,6 +1016,10 @@ p {
         font-size: 14px;
     }
 
+    .site-footer {
+        padding: 24px 16px;
+    }
+
     .profile-page {
         margin: 0 auto;
     }
@@ -916,6 +1051,14 @@ p {
     .cart-table th,
     .cart-table td {
         padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-links,
+    .mobile-menu-backdrop,
+    .mobile-menu-toggle span {
+        transition: none;
     }
 }
 

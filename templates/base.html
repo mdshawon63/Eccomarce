@@ -14,6 +14,18 @@
 <nav class="navbar">
     <a class="brand" href="{% url 'products:product_list' %}">Hera's Shop</a>
 
+    <button
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
     <form class="search-form" method="get" action="{% url 'products:product_list' %}">
         <input
             type="search"
@@ -24,7 +36,9 @@
         <button type="submit">Search</button>
     </form>
 
-    <div class="nav-links">
+    <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
+    <div class="nav-links" id="mobile-nav">
         <a href="{% url 'products:product_list' %}">Products</a>
         <a href="{% url 'cart:cart_detail' %}">Cart</a>
 
@@ -55,5 +69,17 @@
     {% block content %}{% endblock %}
 </main>
 
+<footer class="site-footer">
+    <div class="footer-inner">
+        <a class="footer-brand" href="{% url 'products:product_list' %}">Hera's Shop</a>
+        <div class="footer-links">
+            <a href="{% url 'products:product_list' %}">Products</a>
+            <a href="{% url 'cart:cart_detail' %}">Cart</a>
+        </div>
+        <p>&copy; {% now "Y" %} Hera's Shop. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="{% static 'js/mobile-menu.js' %}" defer></script>
 </body>
 </html>
